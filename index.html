@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stoichiometry Lab: Candle Wax Combustion</title>
+    <style>
+        body {
+            font-family: "Cambria", "Hoefler Text", "Liberation Serif", Times, "Times New Roman", serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: "Cambria", serif;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        /* Molar Mass Grid Styles */
+        .molar-mass-grid {
+            display: grid;
+            grid-template-columns: 50px 20px 100px 50px 20px 80px 20px 100px 60px;
+            align-items: center;
+            gap: 5px;
+            margin: 10px 0;
+            background: #fdfdfd;
+            padding: 10px;
+            border: 1px solid #eee;
+        }
+        .molar-mass-grid input {
+            margin: 0;
+            text-align: center;
+            padding: 5px;
+            font-size: 0.9rem;
+        }
+        .symbol { font-weight: bold; font-size: 1.1rem; text-align: center; }
+        .op { text-align: center; font-weight: bold; }
+
+        /* Dimensional Analysis "Railroad" Styles */
+        .railroad-container {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        .railroad-step {
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #333;
+            padding: 0 10px;
+            min-width: 120px;
+        }
+        .railroad-step:first-child {
+            border-left: 2px solid #333;
+        }
+        .railroad-cell {
+            display: flex;
+            gap: 3px;
+            padding: 5px 0;
+        }
+        .railroad-cell input {
+            padding: 4px;
+            text-align: center;
+            font-size: 0.85rem;
+            border: 1px solid #aaa;
+        }
+        .input-num { width: 60px; }
+        .input-unit { width: 45px; }
+        .input-label { width: 65px; }
+        
+        .railroad-divider {
+            height: 2px;
+            background-color: #333;
+            width: 100%;
+            margin: 2px 0;
+        }
+        .railroad-equals {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 15px;
+        }
+        .railroad-result {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        .railroad-result input {
+            width: 100px;
+            padding: 8px;
+        }
+
+        /* Virtual Lab Styles */
+        .sim-box {
+            background: #eef2f3;
+            border: 2px solid #bdc3c7;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .candle-container {
+            height: 150px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .candle {
+            width: 40px;
+            background: #f1c40f;
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            transition: height 5s linear;
+        }
+        .wick {
+            width: 4px;
+            height: 10px;
+            background: #333;
+            position: absolute;
+            top: -10px;
+            left: 18px;
+        }
+        .flame {
+            display: none;
+            width: 15px;
+            height: 25px;
+            background: #e67e22;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -35px;
+            left: 12.5px;
+            animation: flicker 0.1s infinite;
+        }
+        @keyframes flicker {
+            0% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.1) translateX(1px); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.9; }
+        }
+        button {
+            background-color: #34495e;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: "Cambria", serif;
+            font-size: 1rem;
+            margin: 10px 5px;
+        }
+        button:hover { background-color: #2c3e50; }
+        button:disabled { background-color: #ccc !important; cursor: not-allowed; }
+        
+        .data-display {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #c0392b;
+            margin: 10px 0;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            .sim-box, button, #statusUpdate {
+                display: none !important;
+            }
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .container {
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            input, textarea {
+                border: 1px solid #000 !important;
+                background: transparent !important;
+                color: #000 !important;
+            }
+            .railroad-container {
+                overflow: visible;
+                display: flex !important;
+            }
+            .railroad-step {
+                border-color: #000 !important;
+            }
+            .railroad-divider {
+                background-color: #000 !important;
+            }
+            .molar-mass-grid {
+                border: 1px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div style="text-align: center;">
+        <h1>Determination of a Stoichiometric Reaction</h1>
+        <p><em>A Mole Ratio Study: Combustion of Paraffin Wax</em></p>
+    </div>
+
+    <div class="section">
+        <label>Student Name:</label>
+        <input type="text" placeholder="Enter name...">
+        <label>Class Period/Date:</label>
+        <input type="text" placeholder="Enter date...">
+    </div>
+
+    <div class="section">
+        <h3>Purpose</h3>
+        <p>To study the stoichiometric relationship for the combustion of candle wax in relationship to the production of carbon dioxide gas and water vapor.</p>
+    </div>
+
+    <div class="section">
+        <h3>Pre-Laboratory Questions</h3>
+        <label>1. Balance the chemical reaction:</label>
+        <div style="background-color: #f9f9f9; padding: 15px; border-radius: 5px; text-align: center; margin: 10px 0; border: 1px dashed #bbb;">
+            <input type="number" style="width: 50px;"> C<sub>31</sub>H<sub>64</sub> + 
+            <input type="number" style="width: 50px;"> O<sub>2</sub> &rarr; 
+            <input type="number" style="width: 50px;"> CO<sub>2</sub> + 
+            <input type="number" style="width: 50px;"> H<sub>2</sub>O
+        </div>
+
+        <label>2. Identify the type of reaction:</label>
+        <input type="text">
+
+        <label>3. Calculate the Molar Mass of Candle Wax (C<sub>31</sub>H<sub>64</sub>):</label>
+        <div class="molar-mass-grid">
+            <div class="symbol">C</div><div class="op">=</div>
+            <input type="text"> <input type="text"> <div class="op">x</div>
+            <input type="text"> <div class="op">=</div>
+            <input type="text"> <input type="text">
+
+            <div class="symbol">H</div><div class="op">=</div>
+            <input type="text"> <input type="text"> <div class="op">x</div>
+            <input type="text"> <div class="op">=</div>
+            <input type="text"> <input type="text">
+        </div>
+        <div style="text-align: right; margin-top: 5px;">
+            <strong>Total Molar Mass:</strong> <input type="text" style="width: 120px; display: inline-block;"> <input type="text" style="width: 60px; display: inline-block;">
+        </div>
+
+        <label>4. Calculate the Molar Mass of CO<sub>2</sub>:</label>
+        <div class="molar-mass-grid">
+            <div class="symbol">C</div><div class="op">=</div>
+            <input type="text"> <input type="text"> <div class="op">x</div>
+            <input type="text"> <div class="op">=</div>
+            <input type="text"> <input type="text">
+
+            <div class="symbol">O</div><div class="op">=</div>
+            <input type="text"> <input type="text"> <div class="op">x</div>
+            <input type="text"> <div class="op">=</div>
+            <input type="text"> <input type="text">
+        </div>
+        <div style="text-align: right; margin-top: 5px;">
+            <strong>Total Molar Mass:</strong> <input type="text" style="width: 120px; display: inline-block;"> <input type="text" style="width: 60px; display: inline-block;">
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Qualitative Observations</h3>
+        <label>Write down FIVE qualitative observations for the unlit candle:</label>
+        <textarea></textarea>
+    </div>
+
+    <div class="section">
+        <h3>Hypothesis & Variables</h3>
+        <label>Hypothesis: Predict the mass (grams) of CO<sub>2</sub> created:</label>
+        <input type="text">
+        
+        <label>Independent Variable:</label>
+        <input type="text">
+        <label>Dependent Variable:</label>
+        <input type="text">
+    </div>
+
+    <div class="section">
+        <h3>Virtual Laboratory Procedure</h3>
+        <div class="sim-box">
+            <div class="candle-container">
+                <div id="virtualCandle" class="candle" style="height: 100px;">
+                    <div class="wick"></div>
+                    <div id="flame" class="flame"></div>
+                </div>
+            </div>
+            <div id="balanceDisplay" class="data-display">Balance Ready</div>
+            <button type="button" id="btnWeightBefore" onclick="weighBefore()">1. Weigh Candle (Before)</button>
+            <button type="button" id="btnLight" onclick="lightCandle()" disabled>2. Light Candle</button>
+            <button type="button" id="btnWeightAfter" onclick="weighAfter()" disabled>3. Weigh Candle (After)</button>
+            <p id="statusUpdate" style="font-style: italic; margin-top: 10px;">Place the candle on the balance to start.</p>
+        </div>
+        <label>Observations during the reaction (Give five):</label>
+        <textarea></textarea>
+    </div>
+
+    <div class="section">
+        <h3>Data Table</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <td style="padding: 10px; border: 1px solid #ccc; font-weight: bold; width: 50%;">Mass of Candle Before Burning (g)</td>
+                <td style="padding: 10px; border: 1px solid #ccc;"><input type="text" id="massBefore"></td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; border: 1px solid #ccc; font-weight: bold;">Mass of Candle After Burning (g)</td>
+                <td style="padding: 10px; border: 1px solid #ccc;"><input type="text" id="massAfter"></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h3>Calculations</h3>
+        
+        <label>1. Mass of Wax Burned (Actual change in mass):</label>
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+            <input type="text" style="width: 100px;" id="calcMass1"> g (Before) 
+            <span>-</span>
+            <input type="text" style="width: 100px;" id="calcMass2"> g (After)
+            <span>=</span>
+            <input type="text" style="width: 120px;" id="actualMassBurned"> g Wax Burned
+        </div>
+
+        <label>2. Theoretical Yield of CO<sub>2</sub> (Dimensional Analysis "Railroad"):</label>
+        <div class="railroad-container">
+            <div class="railroad-step">
+                <div class="railroad-cell">
+                    <input type="text" class="input-num" placeholder="value">
+                    <input type="text" class="input-unit" placeholder="unit">
+                    <input type="text" class="input-label" placeholder="label">
+                </div>
+                <div class="railroad-divider"></div>
+                <div class="railroad-cell" style="justify-content: center; font-size: 0.8rem; color: #666;">1</div>
+            </div>
+            <div class="railroad-step">
+                <div class="railroad-cell">
+                    <input type="text" class="input-num">
+                    <input type="text" class="input-unit">
+                    <input type="text" class="input-label">
+                </div>
+                <div class="railroad-divider"></div>
+                <div class="railroad-cell">
+                    <input type="text" class="input-num">
+                    <input type="text" class="input-unit">
+                    <input type="text" class="input-label">
+                </div>
+            </div>
+            <div class="railroad-step">
+                <div class="railroad-cell">
+                    <input type="text" class="input-num">
+                    <input type="text" class="input-unit">
+                    <input type="text" class="input-label">
+                </div>
+                <div class="railroad-divider"></div>
+                <div class="railroad-cell">
+                    <input type="text" class="input-num">
+                    <input type="text" class="input-unit">
+                    <input type="text" class="input-label">
+                </div>
+            </div>
+            <div class="railroad-step">
+                <div class="railroad-cell">
+                    <input type="text" class="input-num">
+                    <input type="text" class="input-unit">
+                    <input type="text" class="input-label">
+                </div>
+                <div class="railroad-divider"></div>
+                <div class="railroad-cell">
+                    <input type="text" class="input-num">
+                    <input type="text" class="input-unit">
+                    <input type="text" class="input-label">
+                </div>
+            </div>
+            <div class="railroad-equals">=</div>
+            <div class="railroad-result">
+                <input type="text">
+                <strong>g CO<sub>2</sub></strong>
+            </div>
+        </div>
+
+        <label>3. Percent Yield of Carbon Dioxide:</label>
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <input type="text" style="width: 150px; text-align: center;" placeholder="Actual">
+                <div style="height: 2px; background: #333; width: 100%; margin: 5px 0;"></div>
+                <input type="text" style="width: 150px; text-align: center;" placeholder="Theoretical">
+            </div>
+            <span>x 100 =</span>
+            <input type="text" style="width: 100px;">
+            <span>%</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>Post-Lab Questions</h3>
+        <label>1. Did the experiment give a 100% yield? Explain why or why not.</label>
+        <textarea></textarea>
+        <label>2. What would happen in a closed container? Would it be 100% yield?</label>
+        <textarea></textarea>
+    </div>
+
+    <div class="section">
+        <h3>Conclusion</h3>
+        <label>Summarize your results (5+ complete sentences):</label>
+        <textarea style="min-height: 150px;"></textarea>
+    </div>
+</div>
+
+<script>
+    // Laboratory Simulation Logic
+    let initialMass = (Math.random() * (25 - 20) + 20).toFixed(2);
+    let finalMass = 0;
+
+    function weighBefore() {
+        document.getElementById('balanceDisplay').innerText = `Balance: ${initialMass}g`;
+        document.getElementById('massBefore').value = initialMass;
+        document.getElementById('calcMass1').value = initialMass;
+        document.getElementById('statusUpdate').innerText = "Candle weighed. Now place it in the support and light it.";
+        document.getElementById('btnWeightBefore').disabled = true;
+        document.getElementById('btnLight').disabled = false;
+    }
+
+    function lightCandle() {
+        const flame = document.getElementById('flame');
+        const candle = document.getElementById('virtualCandle');
+        const status = document.getElementById('statusUpdate');
+        
+        flame.style.display = 'block';
+        document.getElementById('balanceDisplay').innerText = "Candle is burning...";
+        status.innerText = "Simulating 5 minutes of combustion...";
+        document.getElementById('btnLight').disabled = true;
+
+        candle.style.height = "80px";
+
+        setTimeout(() => {
+            flame.style.display = 'none';
+            finalMass = (parseFloat(initialMass) - (Math.random() * (1.5 - 0.8) + 0.8)).toFixed(2);
+            status.innerText = "Candle extinguished. Place back on balance after cooling.";
+            document.getElementById('btnWeightAfter').disabled = false;
+        }, 5000);
+    }
+
+    function weighAfter() {
+        document.getElementById('balanceDisplay').innerText = `Balance: ${finalMass}g`;
+        document.getElementById('massAfter').value = finalMass;
+        document.getElementById('calcMass2').value = finalMass;
+        
+        const burned = (parseFloat(initialMass) - parseFloat(finalMass)).toFixed(2);
+        document.getElementById('actualMassBurned').value = burned;
+
+        document.getElementById('statusUpdate').innerText = "Data collection complete. Proceed to calculations.";
+        document.getElementById('btnWeightAfter').disabled = true;
+    }
+</script>
+
+</body>
+</html>
